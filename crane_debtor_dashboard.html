@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard ลูกหนี้รถเครน 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d1117;
+    --bg-card: #161b22;
+    --bg-card2: #1c2333;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --text-dim: #4d5562;
+    --accent: #388bfd;
+    --accent2: #58a6ff;
+    --red: #f85149;
+    --amber: #d29922;
+    --green: #3fb950;
+    --purple: #a371f7;
+    --teal: #2ea8a0;
+    --chart1: #388bfd;
+    --chart2: #2ea8a0;
+    --chart3: #a371f7;
+    --chart4: #f0883e;
+    --chart5: #3fb950;
+  }
+
+  body {
+    font-family: 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+    padding: 1.25rem 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg, #388bfd, #a371f7);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+  .header h1 { font-size: 17px; font-weight: 600; color: var(--text); }
+  .header-sub { font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+  .header-badge {
+    font-size: 11px; padding: 4px 12px;
+    background: rgba(56,139,253,0.12);
+    border: 1px solid rgba(56,139,253,0.3);
+    border-radius: 20px;
+    color: var(--accent2);
+  }
+
+  /* MAIN */
+  .main { padding: 2rem; max-width: 1400px; margin: 0 auto; }
+
+  /* METRIC CARDS */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+  .metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .metric-card:hover { border-color: var(--border2); }
+  .metric-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+  .metric-card.blue::before { background: var(--chart1); }
+  .metric-card.teal::before { background: var(--chart2); }
+  .metric-card.purple::before { background: var(--chart3); }
+  .metric-card.amber::before { background: var(--chart4); }
+  .metric-card.red::before { background: var(--red); }
+  .metric-label { font-size: 12px; color: var(--text-muted); margin-bottom: 8px; }
+  .metric-value { font-size: 28px; font-weight: 700; line-height: 1; }
+  .metric-value.blue { color: var(--chart1); }
+  .metric-value.teal { color: var(--chart2); }
+  .metric-value.purple { color: var(--chart3); }
+  .metric-value.amber { color: var(--chart4); }
+  .metric-value.red { color: var(--red); }
+  .metric-unit { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
+  /* CHARTS ROW */
+  .charts-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 2rem;
+  }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem 1.5rem;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 1.25rem;
+  }
+  .chart-container { position: relative; }
+
+  /* LEGEND */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+
+  /* TOP DEBTORS BAR */
+  .debtor-bar-item { margin-bottom: 12px; }
+  .debtor-bar-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 5px; }
+  .debtor-bar-name { font-size: 12px; color: var(--text); max-width: 75%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .debtor-bar-val { font-size: 12px; font-weight: 600; color: var(--accent2); }
+  .bar-track { background: rgba(255,255,255,0.06); border-radius: 3px; height: 6px; }
+  .bar-fill { height: 6px; border-radius: 3px; background: linear-gradient(90deg, #388bfd, #a371f7); }
+
+  /* TABLE SECTION */
+  .table-section { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 2rem; }
+  .table-header { padding: 1.25rem 1.5rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border); gap: 12px; flex-wrap: wrap; }
+  .table-title { font-size: 13px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .table-controls { display: flex; align-items: center; gap: 10px; }
+
+  input[type="text"] {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    padding: 7px 12px;
+    width: 240px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+  input[type="text"]::placeholder { color: var(--text-dim); }
+
+  select {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'Sarabun', sans-serif;
+    font-size: 13px;
+    padding: 7px 12px;
+    outline: none;
+    cursor: pointer;
+  }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+    background: var(--bg-card2);
+  }
+  th.right { text-align: right; }
+  td { padding: 10px 16px; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+  td.right { text-align: right; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--bg-card2);
+    color: var(--text-muted);
+  }
+  .rank-badge.top3 { background: rgba(56,139,253,0.15); color: var(--accent2); }
+
+  .status-badge {
+    display: inline-block;
+    font-size: 10px;
+    padding: 3px 8px;
+    border-radius: 20px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-debt { background: rgba(210,153,34,0.15); color: #f0c030; border: 1px solid rgba(210,153,34,0.3); }
+  .badge-clear { background: rgba(63,185,80,0.12); color: #3fb950; border: 1px solid rgba(63,185,80,0.25); }
+  .badge-seized { background: rgba(248,81,73,0.12); color: #f85149; border: 1px solid rgba(248,81,73,0.25); }
+  .badge-unknown { background: rgba(125,133,144,0.12); color: var(--text-muted); border: 1px solid rgba(125,133,144,0.2); }
+
+  .amount-high { color: #f85149; font-weight: 600; }
+  .amount-med { color: #f0c030; font-weight: 500; }
+  .amount-low { color: var(--text); }
+  .amount-zero { color: var(--green); }
+
+  /* SALES TABLE */
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 2rem; }
+  .sales-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sales-item:last-child { border-bottom: none; }
+  .sales-name { font-size: 13px; color: var(--text); }
+  .sales-amount { font-size: 13px; font-weight: 600; color: var(--accent2); }
+  .sales-bar-wrap { flex: 1; margin: 0 14px; }
+  .sales-bar-track { background: rgba(255,255,255,0.06); border-radius: 2px; height: 4px; }
+  .sales-bar-fill { height: 4px; border-radius: 2px; background: var(--accent); }
+
+  .model-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .model-item:last-child { border-bottom: none; }
+  .model-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .model-name { font-size: 13px; color: var(--text); flex: 1; }
+  .model-count { font-size: 12px; color: var(--text-muted); margin-right: 12px; }
+  .model-amount { font-size: 12px; font-weight: 600; color: var(--accent2); }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 2rem;
+    color: var(--text-dim);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 1rem;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .metrics-grid { grid-template-columns: repeat(3, 1fr); }
+    .charts-row { grid-template-columns: 1fr 1fr; }
+    .two-col { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 700px) {
+    .main { padding: 1rem; }
+    .metrics-grid { grid-template-columns: repeat(2, 1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .header { padding: 1rem; }
+    input[type="text"] { width: 160px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-left">
+    <div class="logo-icon">🏗️</div>
+    <div>
+      <h1>Dashboard ลูกหนี้รถเครน</h1>
+      <div class="header-sub">รายงานการขายและการผ่อนชำระ</div>
+    </div>
+  </div>
+  <div class="header-badge">ข้อมูล ปี 2026</div>
+</header>
+
+<main class="main">
+
+  <!-- METRICS -->
+  <div class="metrics-grid">
+    <div class="metric-card blue">
+      <div class="metric-label">ยอดหนี้คงค้างรวม</div>
+      <div class="metric-value blue">424.0</div>
+      <div class="metric-unit">ล้านบาท</div>
+    </div>
+    <div class="metric-card teal">
+      <div class="metric-label">จำนวนสัญญาทั้งหมด</div>
+      <div class="metric-value teal">130</div>
+      <div class="metric-unit">รายการ</div>
+    </div>
+    <div class="metric-card purple">
+      <div class="metric-label">มีหนี้คงค้าง</div>
+      <div class="metric-value purple">70</div>
+      <div class="metric-unit">สัญญา (54%)</div>
+    </div>
+    <div class="metric-card amber">
+      <div class="metric-label">ปิดบัญชีแล้ว</div>
+      <div class="metric-value amber">7</div>
+      <div class="metric-unit">สัญญา</div>
+    </div>
+    <div class="metric-card red">
+      <div class="metric-label">ยึดรถคืนแล้ว</div>
+      <div class="metric-value red">2</div>
+      <div class="metric-unit">สัญญา</div>
+    </div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <div class="card">
+      <div class="card-title">ยอดหนี้ตามพนักงานขาย</div>
+      <div class="legend" id="salesLegend"></div>
+      <div class="chart-container" style="height:240px;">
+        <canvas id="salesChart" role="img" aria-label="ยอดหนี้ตามพนักงานขาย"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">สัดส่วนหนี้ตามรุ่นรถ</div>
+      <div class="legend" id="modelLegend"></div>
+      <div class="chart-container" style="height:240px;">
+        <canvas id="modelChart" role="img" aria-label="สัดส่วนหนี้ตามรุ่นรถ"></canvas>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Top 10 ลูกหนี้รายใหญ่ (ล้านบาท)</div>
+      <div id="topDebtorBars" style="margin-top:4px;"></div>
+    </div>
+  </div>
+
+  <!-- SALES + MODEL DETAIL -->
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">ยอดหนี้แยกตามพนักงานขาย</div>
+      <div id="salesDetail"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">หนี้คงค้างแยกตามรุ่นรถ</div>
+      <div id="modelDetail"></div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-section">
+    <div class="table-header">
+      <div class="table-title">รายละเอียดลูกหนี้ทุกราย</div>
+      <div class="table-controls">
+        <input type="text" id="search" placeholder="🔍  ค้นหาชื่อลูกค้า..." />
+        <select id="filterStatus">
+          <option value="">ทั้งหมด</option>
+          <option value="debt">มีหนี้คงค้าง</option>
+          <option value="clear">ปิดบัญชีแล้ว</option>
+          <option value="seized">ยึดรถคืน</option>
+          <option value="unknown">ไม่มีข้อมูล</option>
+        </select>
+        <select id="filterSales">
+          <option value="">พนักงานขายทั้งหมด</option>
+        </select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>ชื่อลูกค้า</th>
+            <th>รุ่นรถ</th>
+            <th>พนักงานขาย</th>
+            <th class="right">ราคารวม (บาท)</th>
+            <th class="right">หนี้คงค้าง (บาท)</th>
+            <th>สถานะ</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div style="padding: 12px 16px; font-size: 12px; color: var(--text-muted); border-top: 1px solid var(--border);">
+      แสดง <span id="rowCount">0</span> รายการ
+    </div>
+  </div>
+
+</main>
+
+<footer class="footer">
+  ข้อมูลจากตารางผ่อนชำระของลูกค้า 2026 &nbsp;|&nbsp; Promach Group &nbsp;|&nbsp; สร้างโดย Claude AI
+</footer>
+
+<script>
+const DATA = [
+  {name:'หจก. พรหมโพสน์ คอนสตรัคชั่น (สกลเครน)',model:'QY55D531.2R',sales:'Kaisorn',total:9095000,outstanding:null,remark:''},
+  {name:'นายสุจิตร เจริญงาม (นครชัยศรี)',model:'QY30V431R',sales:'Kaisorn',total:5885000,outstanding:null,remark:''},
+  {name:'นายประสิทธิ์ น้อยหล้า (ขอนแก่น)',model:'QY16V431R',sales:'Kaisorn',total:4280000,outstanding:null,remark:''},
+  {name:'หจก. พรหมโพสน์ คอนสตรัคชั่น (สกลเครน)',model:'QY55D531.2R',sales:'Kaisorn',total:8560000,outstanding:3154360,remark:''},
+  {name:'บ. ว.ประทีป เครนเซอร์วิส จก.',model:'QY55D531.2R',sales:'Ice',total:7811000,outstanding:null,remark:''},
+  {name:'หจก. ส.สวรรค์ 888 (ลูกค้าคืนรถ)',model:'QY30V431R',sales:'Kaisorn',total:5885000,outstanding:0,remark:''},
+  {name:'คุณสมศักดิ์ ชานุวัตร',model:'QY30V431R',sales:'Ice',total:5885000,outstanding:3633044,remark:''},
+  {name:'บ.สุขสมบูรณ์เครน 2019 จก.',model:'QY25D531R',sales:'Jakkee',total:5350000,outstanding:1050000,remark:''},
+  {name:'หจก. พิชัยยุทธ คอนสตัคชั่น (PP Crane)',model:'ZTC600R532',sales:'Ice',total:9630000,outstanding:1353429,remark:''},
+  {name:'บริษัท บิ๊กบอส ดีเวลลอปเม้นท์ จำกัด',model:'QY130V633',sales:'',total:13910000,outstanding:null,remark:''},
+  {name:'หจก. พรหมโพสน์ คอนสตรัคชั่น (สกลเครน)',model:'QY30V431R',sales:'Kaisorn',total:5500000,outstanding:3832090,remark:''},
+  {name:'หจก. ภาวัชเครน 2018',model:'ZTC600R532',sales:'Kaisorn',total:6420000,outstanding:5840757,remark:''},
+  {name:'นายสมหมาย เพ่งพินิจ (โอ๋ รถยกสระแก้ว)',model:'ZTC600R532',sales:'Kaisorn',total:9416000,outstanding:0,remark:''},
+  {name:'บ. วิทย์เครน เซอร์วิส จก.',model:'QY16V431R',sales:'Direct',total:4000000,outstanding:1425000,remark:''},
+  {name:'นายนมชาย สุขสวัสดิ์',model:'QY30V431R',sales:'Jo',total:4900000,outstanding:1341662,remark:''},
+  {name:'นายปัญญา นามวงศ์',model:'ZTC600R532',sales:'Koy',total:9523000,outstanding:0,remark:''},
+  {name:'คุณภราดร',model:'ZTC600R532',sales:'Jo',total:10800000,outstanding:4043246,remark:''},
+  {name:'บริษัท สยามไพร์ม เอ็นจิเนียริ่ง จำกัด',model:'QY30V431R',sales:'Direct',total:5671000,outstanding:3284786,remark:''},
+  {name:'หจก. อนุกูล คอนกรีตไทย',model:'ZTC600R532',sales:'Jo',total:9095000,outstanding:581810,remark:''},
+  {name:'บ. มารวยเครน จก.',model:'ZAT6000H',sales:'',total:74900000,outstanding:70250000,remark:''},
+  {name:'หจก. ภาวัชเครน 2018',model:'ZTC250R531',sales:'Kaisorn',total:4800000,outstanding:6013870,remark:''},
+  {name:'บริษัท ประภา เครน จำกัด',model:'ZTC600R532',sales:'Koy',total:10165000,outstanding:1480000,remark:''},
+  {name:'บริษัท ประยูรเครน 2021 จำกัด',model:'ZTC250R531',sales:'Pornsuda',total:5564000,outstanding:5050732,remark:''},
+  {name:'บริษัท สุขสมบูรณ์เครน 2019 จำกัด',model:'ZTC600R532',sales:'Jo',total:10200000,outstanding:4320000,remark:''},
+  {name:'นายจรูญ สร้อยสายทอง',model:'QY30V431R',sales:'Kaisorn',total:5671000,outstanding:2646474,remark:''},
+  {name:'หจก. สกลเครน',model:'ZTC1500H753',sales:'Kaisorn',total:23000000,outstanding:22653120,remark:''},
+  {name:'นายทนงศักดิ์ วัชระลือชา',model:'QY16V431R',sales:'Kaisorn',total:4280000,outstanding:2902796,remark:''},
+  {name:'บริษัท เดอะ วัน เอิร์ท จำกัด',model:'QY30V431R',sales:'Koy',total:5992000,outstanding:4593508,remark:''},
+  {name:'นายสมชาย สุขจิตร์',model:'QY30V431R',sales:'Pornsuda',total:6206000,outstanding:4847310,remark:''},
+  {name:'บริษัท เอ.บี.พี เมทัลชีท จำกัด',model:'ZTC800R532',sales:'Pornsuda',total:12000000,outstanding:null,remark:''},
+  {name:'นายประสิทธิ์ น้อยหล้า',model:'ZTC600R532',sales:'Kaisorn',total:10058000,outstanding:0,remark:''},
+  {name:'บริษัท เอ.บี.พี เมทัลชีท จำกัด',model:'QY16V431R',sales:'Pornsuda',total:4119500,outstanding:4049778,remark:''},
+  {name:'บริษัท ประยูรเครน 2021 จำกัด',model:'ZTC550R532',sales:'Pornsuda',total:9095000,outstanding:10392687,remark:''},
+  {name:'บริษัท บาสบอย เครน กัด',model:'ZTC600R532',sales:'Kaisorn',total:9683500,outstanding:7118644,remark:''},
+  {name:'บริษัท มารวยเครน เซอร์วิส จำกัด',model:'QY30V431R',sales:'Tanasith',total:5992000,outstanding:3681098,remark:''},
+  {name:'บริษัท โชค นทีเครน เซอร์วิส จำกัด',model:'QY16V431R',sales:'Tanasith',total:4494000,outstanding:3770746,remark:''},
+  {name:'บริษัท นัฐพล เครน จำกัด',model:'QY16V431R',sales:'Pornsuda',total:4494000,outstanding:3545756,remark:''},
+  {name:'บริษัท สุขสมบูรณ์เครน 2019 จำกัด',model:'ZTC250R531',sales:'Jo',total:5350000,outstanding:2926750,remark:''},
+  {name:'บริษัท ทรัพย์เซอร์ไพรส์ คอนสตรัคชั่น',model:'ZTC800R532',sales:'Kaisorn',total:14445000,outstanding:null,remark:'ยกเลิกสัญญา'},
+  {name:'บริษัท พี ที เค เครนเซ็นเตอร์ จำกัด',model:'QY16V431R',sales:'Koy',total:4494000,outstanding:2696408,remark:''},
+  {name:'บ.เอ็นเด็ด ดาต้า เซ็นเตอร์ เอเชีย จำกัด',model:'ZTC250R531-1',sales:'CHAY',total:5778000,outstanding:0,remark:''},
+  {name:'บ.เอส วี เครน เซอร์วิส จำกัด',model:'FD30',sales:'Koy',total:600000,outstanding:180000,remark:''},
+  {name:'บ.มารวยเครน เซอร์วิส จำกัด',model:'ZTC1500V853',sales:'fuli',total:26215000,outstanding:24872687,remark:''},
+  {name:'บริษัท แสงอรุณเครน เซอร์วิส จำกัด',model:'ZTC250R531-1',sales:'JO',total:5136000,outstanding:null,remark:''},
+  {name:'สุจิตร เจริญงาม',model:'ZTC350V431R',sales:'Tor',total:5992000,outstanding:4923423,remark:''},
+  {name:'บริษัท วัชระเครน จำกัด',model:'ZTC350V431R',sales:'Koy',total:5992000,outstanding:null,remark:''},
+  {name:'บริษัท เคพี เครน จำกัด',model:'ZTC350V431R',sales:'Koy',total:5992000,outstanding:null,remark:''},
+  {name:'นนทกร ศรีจันทร์',model:'ZTC550R',sales:'pakanun',total:9095000,outstanding:null,remark:''},
+  {name:'บริษัท เอส.พี.เค เครน จำกัด',model:'ZTC1100R',sales:'Tor',total:15515000,outstanding:null,remark:''},
+  {name:'บริษัท คชรันต์ เครน แอนด์ เซอร์วิส จำกัด',model:'ZTC350V431R',sales:'pakanun',total:5617500,outstanding:null,remark:''},
+  {name:'บริษัท เดอะ วัน เอิร์ท จำกัด',model:'ZTC600R532',sales:'Koy',total:10700000,outstanding:8421200,remark:''},
+  {name:'ปัญญา นามวงค์ (อู่ปัญญาการช่าง)',model:'ZTC350V431R',sales:'Koy',total:5885000,outstanding:2798333,remark:''},
+  {name:'บ.จำลองเครน 2019 จำกัด',model:'ZTC600R532',sales:'JO',total:9999999,outstanding:5053099,remark:''},
+  {name:'บ.เหนือ เครน จำกัด',model:'ZTC600R532',sales:'JO',total:10200000,outstanding:8238476,remark:''},
+  {name:'คุณชินกร คำชาลี',model:'QY16V431R',sales:'ming',total:4280000,outstanding:null,remark:''},
+  {name:'บ.สุขสมบูรณ์ 2019 จำกัด',model:'ZTC1500V853',sales:'JO',total:26215000,outstanding:28710000,remark:''},
+  {name:'บ.เอ็กเพรส ซีล จำกัด',model:'ZTC350V431R',sales:'Tor',total:5992000,outstanding:null,remark:''},
+  {name:'หจก.จิระ เครน แอนด์ ทรานสปอร์ต',model:'ZTC250R531-1',sales:'jo',total:4708000,outstanding:470800,remark:''},
+  {name:'คุณพรพิมล สุขขีวรรณ์ (ZAT1600H)',model:'ZAT1600H',sales:'Koy',total:27820000,outstanding:26670000,remark:''},
+  {name:'หจก.พีบี โปรซัพพลาย',model:'QY16V431R',sales:'JO',total:4173000,outstanding:null,remark:''},
+  {name:'คุณพรพิมล สุขขีวรรณ์ (ZTC600R532)',model:'ZTC600R532',sales:'Koy',total:9630000,outstanding:8426250,remark:''},
+  {name:'คุณพรพิมล สุขขีวรรณ์ (QY16V431R)',model:'QY16V431R',sales:'Koy',total:4280000,outstanding:3887878,remark:''},
+  {name:'บริษัท ประยูรเครน 2021 จำกทด� (QY55 1)',model:'QY55D531R',sales:'ming',total:2996000,outstanding:2193500,remark:''},
+  {name:'บริษัท ประยูรเครน 2021 จำกัด (QY55 2)',model:'QY55D531R',sales:'ming',total:5499800,outstanding:4269300,remark:''},
+  {name:'บริษัท สยามไพร์ม เอ็นจิเนียริ่ง จำกัด (QY16)',model:'QY16V431R',sales:'Jo',total:4494000,outstanding:4680088,remark:''},
+  {name:'หจก. เครนเจริญทรัพย์',model:'QY30V431R',sales:'Kaisorn',total:5850000,outstanding:4816566,remark:''},
+  {name:'คุณพรพิมล สุขขีวรรณ์ (QY30)',model:'QY30V431R',sales:'Koy',total:5885000,outstanding:3752323,remark:''},
+  {name:'บริษัท นัฐพล เครน',model:'QY30V431R',sales:'ming',total:5885000,outstanding:null,remark:''},
+  {name:'บ. พบโชคอนันค์ จำกัด',model:'QY16V431R',sales:'Kaisorn',total:4494000,outstanding:3632650,remark:''},
+  {name:'หจก.แกล้วกล้าเครน',model:'ZTC250R531-1',sales:'Kaisorn',total:5564000,outstanding:null,remark:''},
+  {name:'บ.จำลองเครน 2019 จำกัด (ZTC350)',model:'ZTC350V431R',sales:'JO',total:5992000,outstanding:null,remark:''},
+  {name:'บริษัท โชค นทีเครน จำกัด (1)',model:'QY16V431R',sales:'Tor',total:4387000,outstanding:3860720,remark:''},
+  {name:'บริษัท โชค นทีเครน จำกัด (2)',model:'QY16V431R',sales:'Tor',total:4387000,outstanding:4124720,remark:''},
+  {name:'หจก. เคเคทรานทปอร์ต 2018',model:'QY55V431R',sales:'Kaisorn',total:8900000,outstanding:879666,remark:''},
+  {name:'บริษัท โอ๋รถยก สระแก้ว จำกัด',model:'QY30V431R',sales:'Kaisorn',total:5671000,outstanding:6695310,remark:''},
+  {name:'บริษัท สยามไพร์ม แมชชีนเนอรี่ จำกัด',model:'QY55D531.2R',sales:'Direct',total:6634000,outstanding:2930580,remark:''},
+  {name:'บ. ว.ประทีป เครนเซอร์วิส จก. (ZTC800)',model:'ZTC800R532',sales:'Khai',total:12000000,outstanding:5242243,remark:''},
+  {name:'บริษัท ประยูรเครน 2021 จำกัด (ZTC250)',model:'ZTC250R531',sales:'Pornsuda',total:7017600,outstanding:5050732,remark:''},
+  {name:'สุพรรณ เพี้ยพรมมา',model:'QY30V431R',sales:'',total:4601000,outstanding:4047165,remark:''},
+  {name:'สมชาย สุขจิตร์',model:'QY30V431R',sales:'',total:4600000,outstanding:3117128,remark:''},
+  {name:'อรอุมา กระแส',model:'QY30V431R',sales:'',total:2800000,outstanding:2688000,remark:''},
+  {name:'บจก.อนงค์พันธุ์ไม้พัทยา',model:'ZTC350V431R',sales:'',total:4922000,outstanding:4622000,remark:''},
+  {name:'บ.พีแอนด์พี เครน คอนสตรัคชั่น',model:'QY30V431R',sales:'',total:4601000,outstanding:460100,remark:''},
+  {name:'บริษัท จำลองเครน 2019 จำกัด (ZTC350 2)',model:'ZTC350V431R',sales:'',total:4922000,outstanding:4767000,remark:''},
+  {name:'คุณพรพิมล สุขขีวรรณ์ (ZTC150)',model:'ZTC150V853',sales:'Koy',total:19474000,outstanding:19474000,remark:''},
+  {name:'หจก.ทีพีเค เครน พัทยา',model:'ZTC350V431R',sales:'',total:5992000,outstanding:203742,remark:''},
+  {name:'บริษัท กันทรลักษ์รุ่งเรืองคอนกรีต จำกัด',model:'QY30V431R',sales:'Kaisorn',total:5400000,outstanding:1314474,remark:''},
+  {name:'บริษัท อุตรดิตถ์เครน เซอร์วิส จำกัด',model:'QY55D531.2R',sales:'ming',total:7000000,outstanding:4657256,remark:''},
+  {name:'บริษัท เอ็มเครนเซอร์วิส จำกัด',model:'QY30V431R',sales:'Jo',total:5800000,outstanding:null,remark:'ยึดรถกลับมาแล้ว'},
+  {name:'บริษัท เอ็ม เครนเซ็นเตอร์ จำกัด',model:'QY30V431R',sales:'Jo',total:5800000,outstanding:null,remark:'ยึดรถกลับมาแล้ว'},
+  {name:'หจก.ณิศา เครน เซอร์วิส',model:'',sales:'JO',total:5885000,outstanding:null,remark:''},
+  {name:'บริษัท บิ๊กบอส ดีเวลลอปเม้นส์ จำกัด',model:'QZE215E',sales:'',total:1926000,outstanding:353100,remark:''},
+  {name:'หจก.อนุกูล คอนกรีตไทย จำกัด (FD30)',model:'FD30',sales:'Jo',total:620600,outstanding:null,remark:''},
+  {name:'บริษัท พี ที เค เครนเซ็นเตอร์ จำกัด (ZAT)',model:'ZAT1500H753',sales:'Koy',total:32635000,outstanding:null,remark:''},
+  {name:'หจก.ทีพีเค เครน พัทยา (ZTC250)',model:'ZTC250R531',sales:'Jo',total:5350000,outstanding:91096,remark:''},
+  {name:'บริษัท สุขสมบูรณ์เครน 2019 จำกัด (QY30)',model:'QY30V431R',sales:'Jo',total:5500000,outstanding:4711854,remark:''},
+  {name:'บริษัท ประยูรเครน 2021 จำกัด (QY16)',model:'QY16V431R',sales:'ming',total:4808580,outstanding:4203225,remark:''},
+];
+
+const COLORS = ['#388bfd','#2ea8a0','#a371f7','#f0883e','#3fb950','#e3b341','#f85149','#58a6ff'];
+
+function fmt(n) {
+  if (n == null) return '-';
+  return Math.round(n).toLocaleString('th-TH');
+}
+function fmtM(n) { return (n/1e6).toFixed(2) + 'M'; }
+
+const rows = DATA.map(d => {
+  let status = 'unknown';
+  if (d.remark && d.remark.includes('ยึดรถ')) status = 'seized';
+  else if (d.outstanding === 0) status = 'clear';
+  else if (d.outstanding > 0) status = 'debt';
+  return {...d, status};
+});
+
+// --- Sales chart ---
+const salesMap = {};
+rows.forEach(d => {
+  if (!d.outstanding || d.outstanding <= 0) return;
+  const s = d.sales || 'ไม่ระบุ';
+  salesMap[s] = (salesMap[s]||0) + d.outstanding;
+});
+const salesSorted = Object.entries(salesMap).sort((a,b)=>b[1]-a[1]).slice(0,8);
+const salesLegendEl = document.getElementById('salesLegend');
+salesSorted.forEach(([name],i) => {
+  salesLegendEl.innerHTML += `<span class="legend-item"><span class="legend-dot" style="background:${COLORS[i%COLORS.length]};"></span>${name}</span>`;
+});
+new Chart(document.getElementById('salesChart'), {
+  type: 'bar',
+  data: {
+    labels: salesSorted.map(x=>x[0]),
+    datasets: [{
+      data: salesSorted.map(x=>+(x[1]/1e6).toFixed(2)),
+      backgroundColor: salesSorted.map((_,i)=>COLORS[i%COLORS.length]),
+      borderRadius: 5, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ctx.raw + ' ล้านบาท' } } },
+    scales: {
+      x: { ticks: { color:'#7d8590', font:{size:11}, maxRotation:35 }, grid:{color:'rgba(255,255,255,0.05)'} },
+      y: { ticks: { color:'#7d8590', font:{size:11}, callback: v=>v+'M' }, grid:{color:'rgba(255,255,255,0.05)'} }
+    }
+  }
+});
+
+// --- Model chart ---
+const modelMap = {};
+rows.forEach(d => {
+  if (!d.outstanding || d.outstanding <= 0 || !d.model) return;
+  modelMap[d.model.trim()] = (modelMap[d.model.trim()]||0) + d.outstanding;
+});
+const modelSorted = Object.entries(modelMap).sort((a,b)=>b[1]-a[1]);
+const top5 = modelSorted.slice(0,5);
+const otherSum = modelSorted.slice(5).reduce((s,[,v])=>s+v,0);
+if (otherSum>0) top5.push(['อื่นๆ', otherSum]);
+const modelLegendEl = document.getElementById('modelLegend');
+top5.forEach(([name],i) => {
+  modelLegendEl.innerHTML += `<span class="legend-item"><span class="legend-dot" style="background:${COLORS[i%COLORS.length]};"></span>${name}</span>`;
+});
+new Chart(document.getElementById('modelChart'), {
+  type: 'doughnut',
+  data: {
+    labels: top5.map(x=>x[0]),
+    datasets: [{
+      data: top5.map(x=>+(x[1]/1e6).toFixed(2)),
+      backgroundColor: top5.map((_,i)=>COLORS[i%COLORS.length]),
+      borderWidth: 2, borderColor: '#161b22'
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.label+': '+ctx.raw+' ล้านบาท' } }
+    }
+  }
+});
+
+// --- Top 10 debtor bars ---
+const byName = {};
+rows.forEach(d => {
+  if (!byName[d.name]) byName[d.name] = {name:d.name,outstanding:0};
+  if (d.outstanding > 0) byName[d.name].outstanding += d.outstanding;
+});
+const top10 = Object.values(byName).filter(d=>d.outstanding>0).sort((a,b)=>b.outstanding-a.outstanding).slice(0,10);
+const maxD = top10[0].outstanding;
+const barsDiv = document.getElementById('topDebtorBars');
+top10.forEach(d => {
+  const pct = Math.round(d.outstanding/maxD*100);
+  barsDiv.innerHTML += `<div class="debtor-bar-item">
+    <div class="debtor-bar-header">
+      <span class="debtor-bar-name">${d.name}</span>
+      <span class="debtor-bar-val">${fmtM(d.outstanding)}</span>
+    </div>
+    <div class="bar-track"><div class="bar-fill" style="width:${pct}%;"></div></div>
+  </div>`;
+});
+
+// --- Sales detail ---
+const salesDetailEl = document.getElementById('salesDetail');
+const maxSales = salesSorted[0][1];
+salesSorted.forEach(([name, amount], i) => {
+  const pct = Math.round(amount/maxSales*100);
+  salesDetailEl.innerHTML += `<div class="sales-item">
+    <span class="sales-name">${name || 'ไม่ระบุ'}</span>
+    <div class="sales-bar-wrap"><div class="sales-bar-track"><div class="sales-bar-fill" style="width:${pct}%;background:${COLORS[i%COLORS.length]};"></div></div></div>
+    <span class="sales-amount">${fmtM(amount)}</span>
+  </div>`;
+});
+
+// --- Model detail ---
+const modelDetailEl = document.getElementById('modelDetail');
+const modelCounts = {};
+rows.forEach(d => {
+  if (!d.model) return;
+  const m = d.model.trim();
+  if (!modelCounts[m]) modelCounts[m] = {count:0,outstanding:0};
+  modelCounts[m].count++;
+  if (d.outstanding > 0) modelCounts[m].outstanding += d.outstanding;
+});
+const modelCountSorted = Object.entries(modelCounts).sort((a,b)=>b[1].outstanding-a[1].outstanding).slice(0,8);
+modelCountSorted.forEach(([name, info], i) => {
+  modelDetailEl.innerHTML += `<div class="model-item">
+    <div class="model-color" style="background:${COLORS[i%COLORS.length]};"></div>
+    <span class="model-name">${name}</span>
+    <span class="model-count">${info.count} คัน</span>
+    <span class="model-amount">${info.outstanding>0 ? fmtM(info.outstanding) : '-'}</span>
+  </div>`;
+});
+
+// --- Filter select ---
+const salesSelect = document.getElementById('filterSales');
+const uniqueSales = [...new Set(rows.map(d=>d.sales||'').filter(Boolean))].sort();
+uniqueSales.forEach(s => {
+  salesSelect.innerHTML += `<option value="${s}">${s}</option>`;
+});
+
+// --- Table ---
+function renderTable(data) {
+  const tbody = document.getElementById('tableBody');
+  const count = document.getElementById('rowCount');
+  tbody.innerHTML = '';
+  count.textContent = data.length;
+  data.forEach((d, i) => {
+    const amtClass = d.outstanding > 10000000 ? 'amount-high' : d.outstanding > 3000000 ? 'amount-med' : d.outstanding === 0 ? 'amount-zero' : 'amount-low';
+    let badge = '';
+    if (d.status === 'seized') badge = '<span class="status-badge badge-seized">ยึดรถคืน</span>';
+    else if (d.status === 'clear') badge = '<span class="status-badge badge-clear">ปิดบัญชี</span>';
+    else if (d.status === 'debt') badge = '<span class="status-badge badge-debt">มีหนี้</span>';
+    else badge = '<span class="status-badge badge-unknown">ไม่มีข้อมูล</span>';
+    const rankClass = i < 3 ? 'rank-badge top3' : 'rank-badge';
+    tbody.innerHTML += `<tr>
+      <td><span class="${rankClass}">${i+1}</span></td>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${d.name}">${d.name}</td>
+      <td style="color:var(--text-muted);font-size:12px;">${d.model||'-'}</td>
+      <td style="color:var(--text-muted);font-size:12px;">${d.sales||'-'}</td>
+      <td class="right">${fmt(d.total)}</td>
+      <td class="right ${amtClass}">${d.outstanding != null ? fmt(d.outstanding) : '-'}</td>
+      <td>${badge}</td>
+    </tr>`;
+  });
+}
+renderTable(rows);
+
+function applyFilters() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const st = document.getElementById('filterStatus').value;
+  const sa = document.getElementById('filterSales').value;
+  const filtered = rows.filter(d => {
+    if (q && !d.name.toLowerCase().includes(q)) return false;
+    if (st && d.status !== st) return false;
+    if (sa && (d.sales||'') !== sa) return false;
+    return true;
+  });
+  renderTable(filtered);
+}
+document.getElementById('search').addEventListener('input', applyFilters);
+document.getElementById('filterStatus').addEventListener('change', applyFilters);
+document.getElementById('filterSales').addEventListener('change', applyFilters);
+</script>
+</body>
+</html>
