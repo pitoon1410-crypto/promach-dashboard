@@ -5,3 +5,523 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Promach Dashboard Portal</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600&family=Sarabun:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1628;
+    --bg2: #0f1f35;
+    --bg3: #132540;
+    --border: rgba(56,138,221,0.12);
+    --border2: rgba(56,138,221,0.28);
+    --text: #e8edf5;
+    --text2: #8a9bbf;
+    --text3: #5a6b8a;
+    --accent: #378add;
+    --accent2: #58a6ff;
+    --green: #1d9e75;
+    --amber: #ba7517;
+    --red: #e24b4a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Grid background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(55,138,221,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(55,138,221,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ===== TOPBAR ===== */
+  .topbar {
+    background: rgba(10,22,40,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border2);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 58px;
+    position: relative;
+    z-index: 200;
+    flex-shrink: 0;
+  }
+
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo {
+    width: 36px;
+    height: 36px;
+    background: linear-gradient(135deg, #378add, #1d9e75);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .brand-name {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 1px;
+  }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(29,158,117,0.12);
+    border: 1px solid rgba(29,158,117,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 11px;
+    color: #5dcaa5;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    background: #3fb950;
+    border-radius: 50%;
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.6); }
+  }
+
+  /* ===== NAV TABS ===== */
+  .nav-wrap {
+    background: rgba(10,22,40,0.9);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    position: relative;
+    z-index: 100;
+    flex-shrink: 0;
+  }
+
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 13px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-family: inherit;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: color 0.15s;
+    border-radius: 0;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+
+  .nav-tab.active {
+    color: var(--accent2);
+    border-bottom-color: var(--accent2);
+  }
+
+  .tab-icon {
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  .tab-badge {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    background: rgba(56,138,221,0.12);
+    color: var(--accent2);
+    border: 1px solid rgba(56,138,221,0.2);
+  }
+
+  /* ===== CONTENT PANELS ===== */
+  .panel {
+    display: none;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+  .panel.active { display: flex; flex-direction: column; }
+
+  /* HOME panel */
+  .home-wrap {
+    flex: 1;
+    padding: 3rem 2rem;
+    max-width: 1100px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .home-hero {
+    text-align: center;
+    padding: 3rem 0 2.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    background: rgba(56,138,221,0.1);
+    border: 1px solid rgba(56,138,221,0.25);
+    border-radius: 4px;
+    padding: 4px 12px;
+    margin-bottom: 16px;
+  }
+
+  .hero-title {
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  .hero-title span {
+    background: linear-gradient(90deg, #58a6ff, #1d9e75);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-desc {
+    font-size: 15px;
+    color: var(--text2);
+    max-width: 520px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-top: 3rem;
+    animation: fadeUp 0.6s 0.15s ease both;
+  }
+
+  .dash-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.75rem;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    display: block;
+  }
+
+  .dash-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+
+  .dash-card.card-blue::before { background: linear-gradient(90deg, #378add, #58a6ff); }
+  .dash-card.card-teal::before { background: linear-gradient(90deg, #1d9e75, #39d5ba); }
+  .dash-card.card-amber::before { background: linear-gradient(90deg, #ba7517, #fac775); }
+
+  .dash-card:hover {
+    border-color: var(--border2);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+  }
+
+  .card-icon {
+    font-size: 32px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .card-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .card-stats {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stat-chip {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    background: rgba(56,138,221,0.1);
+    color: var(--accent2);
+    border: 1px solid rgba(56,138,221,0.2);
+  }
+
+  .stat-chip.green { background: rgba(29,158,117,0.12); color: #5dcaa5; border-color: rgba(29,158,117,0.25); }
+  .stat-chip.amber { background: rgba(186,117,23,0.12); color: #fac775; border-color: rgba(186,117,23,0.25); }
+
+  .open-btn {
+    position: absolute;
+    bottom: 1.75rem;
+    right: 1.5rem;
+    width: 32px;
+    height: 32px;
+    background: rgba(56,138,221,0.12);
+    border: 1px solid rgba(56,138,221,0.25);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent2);
+    font-size: 14px;
+    transition: background 0.15s;
+  }
+
+  .dash-card:hover .open-btn {
+    background: rgba(56,138,221,0.25);
+  }
+
+  .info-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    margin-top: 2.5rem;
+    padding: 1.25rem 2rem;
+    background: rgba(55,138,221,0.05);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    animation: fadeUp 0.6s 0.25s ease both;
+    flex-wrap: wrap;
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .info-item strong { color: var(--text); font-weight: 500; }
+
+  /* IFRAME panel */
+  .iframe-panel {
+    flex: 1;
+    border: none;
+    width: 100%;
+    display: block;
+    min-height: calc(100vh - 115px);
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 14px;
+    font-size: 11px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    background: rgba(10,22,40,0.8);
+    position: relative;
+    z-index: 10;
+    flex-shrink: 0;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    .card-grid { grid-template-columns: 1fr; }
+    .hero-title { font-size: 26px; }
+    .topbar { padding: 0 1rem; }
+    .nav-wrap { padding: 0 1rem; }
+    .home-wrap { padding: 1.5rem 1rem; }
+    .live-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo">🏗️</div>
+    <div>
+      <div class="brand-name">Promach Dashboard</div>
+      <div class="brand-sub">โปรแมช (ประเทศไทย) จำกัด</div>
+    </div>
+  </div>
+  <div class="live-badge">
+    <span class="live-dot"></span>
+    Dashboard Portal 2026
+  </div>
+</header>
+
+<!-- NAV TABS -->
+<nav class="nav-wrap">
+  <button class="nav-tab active" onclick="showPanel('home')">
+    <span class="tab-icon">🏠</span> หน้าหลัก
+  </button>
+  <button class="nav-tab" onclick="showPanel('crane')">
+    <span class="tab-icon">🏗️</span> Dashboard ลูกหนี้รถเครน
+    <span class="tab-badge">130 สัญญา</span>
+  </button>
+  <button class="nav-tab" onclick="showPanel('mukda')">
+    <span class="tab-icon">📞</span> รายงานมุกดา (เข้าพบลูกค้า)
+    <span class="tab-badge">154 รายการ</span>
+  </button>
+  <button class="nav-tab" onclick="showPanel('finance')">
+    <span class="tab-icon">📊</span> งบกำไรขาดทุน เดือน 4
+    <span class="tab-badge">ม.ค.–เม.ย. 69</span>
+  </button>
+</nav>
+
+<!-- ===== HOME PANEL ===== -->
+<div id="panel-home" class="panel active">
+  <div class="home-wrap">
+    <div class="home-hero">
+      <div class="hero-tag">PROMACH · DASHBOARD PORTAL · 2026</div>
+      <h1 class="hero-title">ศูนย์กลาง<span>รายงานธุรกิจ</span></h1>
+      <p class="hero-desc">รวม Dashboard ทุกด้านของบริษัทไว้ในที่เดียว — ลูกหนี้รถเครน, รายงานพนักงานขาย และงบการเงิน</p>
+    </div>
+
+    <div class="card-grid">
+
+      <!-- Card 1: Crane Debtor -->
+      <div class="dash-card card-blue" onclick="showPanel('crane')">
+        <span class="card-icon">🏗️</span>
+        <div class="card-title">Dashboard ลูกหนี้รถเครน</div>
+        <div class="card-desc">ติดตามยอดหนี้คงค้าง สัญญาทั้งหมด และสถานะการผ่อนชำระแยกตามพนักงานขายและรุ่นรถ</div>
+        <div class="card-stats">
+          <span class="stat-chip">424M บาท หนี้รวม</span>
+          <span class="stat-chip">130 สัญญา</span>
+          <span class="stat-chip green">ค้นหาได้</span>
+        </div>
+        <div class="open-btn">→</div>
+      </div>
+
+      <!-- Card 2: Mukda Report -->
+      <div class="dash-card card-teal" onclick="showPanel('mukda')">
+        <span class="card-icon">📞</span>
+        <div class="card-title">รายงานการโทร & เข้าพบ (มุกดา)</div>
+        <div class="card-desc">รายงานกิจกรรมพนักงานขาย คุณมุกดา พุธธา ครอบคลุม กุมภาพันธ์ – เมษายน 2569</div>
+        <div class="card-stats">
+          <span class="stat-chip green">154 กิจกรรม</span>
+          <span class="stat-chip green">20+ จังหวัด</span>
+          <span class="stat-chip amber">3 เดือน</span>
+        </div>
+        <div class="open-btn">→</div>
+      </div>
+
+      <!-- Card 3: Finance -->
+      <div class="dash-card card-amber" onclick="showPanel('finance')">
+        <span class="card-icon">📊</span>
+        <div class="card-title">งบกำไรขาดทุน ม.ค.–เม.ย. 69</div>
+        <div class="card-desc">วิเคราะห์รายได้ ต้นทุน Gross Margin และกำไร/ขาดทุนสุทธิ 4 เดือนแรกของปี 2569</div>
+        <div class="card-stats">
+          <span class="stat-chip amber">37.2M รายได้รวม</span>
+          <span class="stat-chip amber">GM 48.1%</span>
+        </div>
+        <div class="open-btn">→</div>
+      </div>
+
+    </div>
+
+    <div class="info-bar">
+      <div class="info-item">🔒 <strong>ข้อมูลทั้งหมดอยู่ใน Browser</strong> ไม่ส่งออกไปไหน</div>
+      <div class="info-item">⚡ <strong>ไม่ต้องต่ออินเทอร์เน็ต</strong> เปิดไฟล์ได้โดยตรง</div>
+      <div class="info-item">🆓 <strong>ฟรี 100%</strong> Host บน GitHub Pages</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CRANE DEBTOR PANEL ===== -->
+<div id="panel-crane" class="panel">
+  <iframe class="iframe-panel" src="crane_debtor_dashboard.html" title="Dashboard ลูกหนี้รถเครน"></iframe>
+</div>
+
+<!-- ===== MUKDA PANEL ===== -->
+<div id="panel-mukda" class="panel">
+  <iframe class="iframe-panel" src="รายงาน_มุกดา_dashboard.html" title="รายงานมุกดา"></iframe>
+</div>
+
+<!-- ===== FINANCE PANEL ===== -->
+<div id="panel-finance" class="panel">
+  <iframe class="iframe-panel" src="สรุปโปรแมช เดือน 4.html" title="งบกำไรขาดทุน"></iframe>
+</div>
+
+<footer class="footer">
+  Promach Dashboard Portal &nbsp;·&nbsp; โปรแมช (ประเทศไทย) จำกัด &nbsp;·&nbsp; 2026
+</footer>
+
+<script>
+  function showPanel(name) {
+    // Hide all panels
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+
+    // Show target
+    document.getElementById('panel-' + name).classList.add('active');
+
+    // Activate correct tab
+    const tabs = document.querySelectorAll('.nav-tab');
+    const order = ['home', 'crane', 'mukda', 'finance'];
+    const idx = order.indexOf(name);
+    if (idx >= 0) tabs[idx].classList.add('active');
+  }
+</script>
+
+</body>
+</html>
