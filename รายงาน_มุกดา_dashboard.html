@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>รายงานการโทรและเข้าพบลูกค้า — คุณมุกดา พุธธา</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --bg3: #1c2128;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.14);
+    --text: #e6edf3;
+    --text2: #8b949e;
+    --text3: #6e7681;
+    --blue: #58a6ff;
+    --blue-dim: rgba(88,166,255,0.12);
+    --green: #3fb950;
+    --green-dim: rgba(63,185,80,0.12);
+    --amber: #d29922;
+    --amber-dim: rgba(210,153,34,0.12);
+    --teal: #39d5ba;
+    --teal-dim: rgba(57,213,186,0.12);
+    --red: #f85149;
+    --accent: #58a6ff;
+    --radius: 10px;
+    --radius-lg: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* Layout */
+  .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  .header {
+    border-bottom: 1px solid var(--border);
+    padding: 24px 0 20px;
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,17,23,0.92);
+    backdrop-filter: blur(10px);
+  }
+  .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .header-title h1 { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: -0.01em; }
+  .header-title p { font-size: 12px; color: var(--text3); margin-top: 2px; }
+  .header-badge { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    border: 1px solid;
+  }
+  .badge-blue { background: var(--blue-dim); color: var(--blue); border-color: rgba(88,166,255,0.25); }
+  .badge-green { background: var(--green-dim); color: var(--green); border-color: rgba(63,185,80,0.25); }
+  .badge-amber { background: var(--amber-dim); color: var(--amber); border-color: rgba(210,153,34,0.25); }
+  .badge-teal { background: var(--teal-dim); color: var(--teal); border-color: rgba(57,213,186,0.25); }
+
+  /* Main */
+  .main { padding: 28px 0 48px; }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 4px; margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 0; overflow-x: auto; }
+  .tab {
+    padding: 9px 18px 10px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; background: none; color: var(--text2);
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+    white-space: nowrap; transition: color 0.15s; border-radius: 0;
+    font-family: inherit;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
+
+  /* Metric grid */
+  .metric-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 24px; }
+  .metric-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 18px 20px;
+    transition: border-color 0.2s;
+  }
+  .metric-card:hover { border-color: var(--border2); }
+  .metric-icon { font-size: 18px; margin-bottom: 12px; }
+  .metric-val { font-size: 32px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; margin-bottom: 4px; }
+  .metric-label { font-size: 12px; color: var(--text2); font-weight: 400; }
+  .metric-sub { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .val-blue { color: var(--blue); }
+  .val-green { color: var(--green); }
+  .val-amber { color: var(--amber); }
+  .val-teal { color: var(--teal); }
+
+  /* Chart cards */
+  .chart-row { display: grid; gap: 16px; margin-bottom: 20px; }
+  .chart-row-2 { grid-template-columns: 1fr 1fr; }
+  .chart-row-1 { grid-template-columns: 1fr; }
+  .card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); padding: 20px 22px;
+  }
+  .card-title {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 16px;
+  }
+  .chart-wrap { position: relative; width: 100%; }
+  .h220 { height: 220px; }
+  .h260 { height: 260px; }
+  .h180 { height: 180px; }
+
+  /* Bar charts (custom) */
+  .bar-list { display: flex; flex-direction: column; gap: 9px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-lbl { font-size: 12px; color: var(--text2); min-width: 140px; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-track { flex: 1; height: 20px; background: var(--bg3); border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 7px; font-size: 11px; font-weight: 600; transition: width 0.6s ease; }
+  .fill-blue { background: rgba(88,166,255,0.25); color: var(--blue); }
+  .fill-green { background: rgba(63,185,80,0.20); color: var(--green); }
+  .fill-amber { background: rgba(210,153,34,0.22); color: var(--amber); }
+  .fill-teal { background: rgba(57,213,186,0.20); color: var(--teal); }
+
+  /* Note list */
+  .note-list { display: flex; flex-direction: column; gap: 10px; }
+  .note-item {
+    border-left: 2px solid var(--blue);
+    padding: 10px 14px;
+    background: var(--bg3);
+    border-radius: 0 var(--radius) var(--radius) 0;
+  }
+  .note-text { font-size: 13px; color: var(--text); }
+  .note-meta { font-size: 11px; color: var(--text3); margin-top: 3px; display: flex; gap: 12px; }
+
+  /* Legend */
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text2); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* Table */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th {
+    text-align: left; padding: 8px 12px; font-size: 11px; font-weight: 600;
+    color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em;
+    border-bottom: 1px solid var(--border2); white-space: nowrap;
+  }
+  .data-table td { padding: 9px 12px; border-bottom: 1px solid var(--border); color: var(--text2); }
+  .data-table tr:hover td { background: var(--bg3); color: var(--text); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .td-num { color: var(--text3); font-size: 12px; }
+  .td-name { color: var(--text); font-weight: 500; }
+  .td-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+  .table-wrap { overflow-x: auto; }
+
+  /* Section divider */
+  .section-label {
+    font-size: 11px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 0 0 10px; margin-top: 8px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  /* Tab content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Footer */
+  .footer { text-align: center; padding: 20px 0; font-size: 11px; color: var(--text3); border-top: 1px solid var(--border); }
+
+  /* Responsive */
+  @media (max-width: 700px) {
+    .chart-row-2 { grid-template-columns: 1fr; }
+    .metric-grid { grid-template-columns: 1fr 1fr; }
+    .bar-lbl { min-width: 90px; font-size: 11px; }
+    .header-badge { display: none; }
+  }
+  @media (max-width: 440px) {
+    .metric-grid { grid-template-columns: 1fr; }
+  }
+
+  /* Animations */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .tab-content.active > * { animation: fadeUp 0.25s ease both; }
+  .tab-content.active > *:nth-child(2) { animation-delay: 0.05s; }
+  .tab-content.active > *:nth-child(3) { animation-delay: 0.10s; }
+  .tab-content.active > *:nth-child(4) { animation-delay: 0.15s; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="container">
+    <div class="header-inner">
+      <div class="header-title">
+        <h1>รายงานการโทรและเข้าพบลูกค้า</h1>
+        <p>คุณมุกดา พุธธา (ไข่มุก) | กุมภาพันธ์ – เมษายน 2569</p>
+      </div>
+      <div class="header-badge">
+        <span class="badge badge-blue">📞 กลุ่มเครน</span>
+        <span class="badge badge-green">🏗 คอนกรีต</span>
+        <span class="badge badge-amber">🗺 20+ จังหวัด</span>
+        <span class="badge badge-teal">📊 154 รายการ</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="container">
+
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('overview')">ภาพรวม</button>
+      <button class="tab" onclick="showTab('april')">เมษายน 69</button>
+      <button class="tab" onclick="showTab('march')">มีนาคม 69</button>
+      <button class="tab" onclick="showTab('feb')">กุมภาพันธ์ 69</button>
+      <button class="tab" onclick="showTab('data')">ข้อมูลดิบ</button>
+    </div>
+
+    <!-- ===== OVERVIEW ===== -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon">📋</div>
+          <div class="metric-val val-blue">154</div>
+          <div class="metric-label">กิจกรรมทั้งหมด 3 เดือน</div>
+          <div class="metric-sub">โทรหา + เข้าพบ</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗓</div>
+          <div class="metric-val val-green">55</div>
+          <div class="metric-label">กุมภาพันธ์ 69</div>
+          <div class="metric-sub">เข้าพบลูกค้า 11 วัน</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗓</div>
+          <div class="metric-val val-teal">49</div>
+          <div class="metric-label">มีนาคม 69</div>
+          <div class="metric-sub">เข้าพบลูกค้า 11 วัน</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗓</div>
+          <div class="metric-val val-amber">50</div>
+          <div class="metric-label">เมษายน 69</div>
+          <div class="metric-sub">โทร 30 / เข้าพบ 20</div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-1">
+        <div class="card">
+          <div class="card-title">จำนวนกิจกรรมรายเดือน</div>
+          <div class="legend">
+            <div class="legend-item"><span class="legend-dot" style="background:#58a6ff;"></span>เข้าพบ</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#d29922;"></span>โทรหา</div>
+          </div>
+          <div class="chart-wrap h220"><canvas id="monthlyChart" role="img" aria-label="กราฟแท่งกิจกรรมรายเดือน">กุมภาพันธ์ 55 มีนาคม 49 เมษายน 50</canvas></div>
+        </div>
+      </div>
+
+      <div class="chart-row chart-row-2">
+        <div class="card">
+          <div class="card-title">จังหวัดสูงสุด (รวม 3 เดือน)</div>
+          <div class="bar-list" id="top-prov"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">สัดส่วนกิจกรรม เมษายน 69</div>
+          <div class="chart-wrap h180"><canvas id="pieChart" role="img" aria-label="วงกลมแสดงสัดส่วนโทรหาและเข้าพบ">โทรหา 30 เข้าพบ 20</canvas></div>
+          <div class="legend" style="margin-top:12px;">
+            <div class="legend-item"><span class="legend-dot" style="background:#58a6ff;"></span>โทรหา 30 ครั้ง (60%)</div>
+            <div class="legend-item"><span class="legend-dot" style="background:#3fb950;"></span>เข้าพบ 20 ครั้ง (40%)</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">แนวโน้มและวิเคราะห์</div>
+        <div class="note-list">
+          <div class="note-item">
+            <div class="note-text">📍 <strong>กุมภาพันธ์</strong> — เน้นเดินสายสมุทรปราการคลัสเตอร์เดียว 38/55 ราย (69%) ประหยัดเวลาเดินทาง แต่กระจุกตัวในพื้นที่เดียว</div>
+            <div class="note-meta"><span>เข้าพบ 55 ราย</span><span>11 วันทำงาน</span></div>
+          </div>
+          <div class="note-item">
+            <div class="note-text">🗺 <strong>มีนาคม</strong> — ขยายครอบคลุม 10 จังหวัด กระจายตัวดีขึ้น โดยเดินสายกรุงเทพ ชลบุรี ระยอง จันทบุรี นนทบุรี และสระบุรี</div>
+            <div class="note-meta"><span>เข้าพบ 49 ราย</span><span>11 วันทำงาน</span></div>
+          </div>
+          <div class="note-item">
+            <div class="note-text">📞 <strong>เมษายน</strong> — เปลี่ยนรูปแบบเพิ่มการโทรหา เตรียมนัดก่อนเดินทาง ขยายลงภาคใต้และภาคอีสาน ครอบคลุม 18 จังหวัด</div>
+            <div class="note-meta"><span>โทรหา 30 + เข้าพบ 20</span><span>มีช่วงหยุดสงกรานต์</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== APRIL ===== -->
+    <div id="tab-april" class="tab-content">
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon">📞</div>
+          <div class="metric-val val-blue">30</div>
+          <div class="metric-label">โทรหาลูกค้า</div>
+          <div class="metric-sub">8 วันโทรออก</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🤝</div>
+          <div class="metric-val val-green">20</div>
+          <div class="metric-label">เข้าพบลูกค้า</div>
+          <div class="metric-sub">8 วันเดินทาง</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📅</div>
+          <div class="metric-val val-amber">2</div>
+          <div class="metric-label">นัดหมายสำเร็จ</div>
+          <div class="metric-sub">มีบันทึกหมายเหตุ</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗺</div>
+          <div class="metric-val val-teal">18</div>
+          <div class="metric-label">จังหวัดที่ครอบคลุม</div>
+          <div class="metric-sub">ทั่วประเทศ</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:16px;">
+        <div class="card-title">กิจกรรมรายวัน — เมษายน 2569</div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot" style="background:#d29922;"></span>โทรหา</div>
+          <div class="legend-item"><span class="legend-dot" style="background:#58a6ff;"></span>เข้าพบ</div>
+        </div>
+        <div class="chart-wrap h260"><canvas id="aprilChart" role="img" aria-label="กราฟกิจกรรมรายวันเดือนเมษายน">ข้อมูลรายวัน</canvas></div>
+      </div>
+
+      <div class="chart-row chart-row-2">
+        <div class="card">
+          <div class="card-title">จังหวัดที่เข้าพบ — เมษายน</div>
+          <div class="bar-list" id="apr-prov"></div>
+        </div>
+        <div class="card">
+          <div class="card-title">หมายเหตุสำคัญ</div>
+          <div class="note-list">
+            <div class="note-item">
+              <div class="note-text">ชนะเลิศเครน ชลบุรี — เฮียติดธุระด่วน ฝากนามบัตรกับคนขับ นัดใหม่หลังสงกรานต์</div>
+              <div class="note-meta"><span>9 เม.ย. 2569</span><span class="badge badge-amber" style="font-size:10px;padding:2px 7px;">ติดตาม</span></div>
+            </div>
+            <div class="note-item">
+              <div class="note-text">สัญญาคอนกรีต นครศรีธรรมราช — นัดข้าพบ 21 เม.ย. ช่วงเย็น (ตามที่นัดหมาย)</div>
+              <div class="note-meta"><span>20–21 เม.ย. 2569</span><span class="badge badge-green" style="font-size:10px;padding:2px 7px;">สำเร็จ</span></div>
+            </div>
+            <div class="note-item">
+              <div class="note-text">เอสแอนเอสเครน กาญจนบุรี — โทรนัด ขอเข้าพบวันถัดไป</div>
+              <div class="note-meta"><span>29 เม.ย. 2569</span><span class="badge badge-blue" style="font-size:10px;padding:2px 7px;">นัดแล้ว</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MARCH ===== -->
+    <div id="tab-march" class="tab-content">
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon">🤝</div>
+          <div class="metric-val val-blue">49</div>
+          <div class="metric-label">เข้าพบลูกค้า</div>
+          <div class="metric-sub">รายการทั้งหมด</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗓</div>
+          <div class="metric-val val-green">11</div>
+          <div class="metric-label">วันเดินทาง</div>
+          <div class="metric-sub">วันทำงาน</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📊</div>
+          <div class="metric-val val-amber">4.5</div>
+          <div class="metric-label">เฉลี่ยต่อวัน</div>
+          <div class="metric-sub">รายการ/วันเดินทาง</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗺</div>
+          <div class="metric-val val-teal">10</div>
+          <div class="metric-label">จังหวัดที่ครอบคลุม</div>
+          <div class="metric-sub">กระจายหลายพื้นที่</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">จังหวัดที่เข้าพบ — มีนาคม</div>
+        <div class="bar-list" id="mar-prov"></div>
+      </div>
+
+      <div class="section-label" style="margin-top:20px;">รายชื่อลูกค้า มีนาคม 69</div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>#</th><th>วันที่</th><th>ชื่อลูกค้า / บริษัท</th>
+              </tr>
+            </thead>
+            <tbody id="march-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FEB ===== -->
+    <div id="tab-feb" class="tab-content">
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon">🤝</div>
+          <div class="metric-val val-blue">55</div>
+          <div class="metric-label">เข้าพบลูกค้า</div>
+          <div class="metric-sub">รายการทั้งหมด</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🗓</div>
+          <div class="metric-val val-green">11</div>
+          <div class="metric-label">วันเดินทาง</div>
+          <div class="metric-sub">วันทำงาน</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📊</div>
+          <div class="metric-val val-amber">5.0</div>
+          <div class="metric-label">เฉลี่ยต่อวัน</div>
+          <div class="metric-sub">สูงสุดในรอบ 3 เดือน</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📍</div>
+          <div class="metric-val val-teal">สมปก.</div>
+          <div class="metric-label">จังหวัดหลัก</div>
+          <div class="metric-sub">38 ราย (69%)</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">จังหวัดที่เข้าพบ — กุมภาพันธ์</div>
+        <div class="bar-list" id="feb-prov"></div>
+      </div>
+    </div>
+
+    <!-- ===== DATA ===== -->
+    <div id="tab-data" class="tab-content">
+      <div class="section-label">รายชื่อลูกค้า เมษายน 69 (ข้อมูลเต็ม)</div>
+      <div class="card" style="margin-bottom:20px;">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>วันโทร</th><th>วันเข้าพบ</th><th>ชื่อลูกค้า</th><th>ผู้ติดต่อ</th><th>เบอร์โทร</th><th>หมายเหตุ</th></tr>
+            </thead>
+            <tbody id="april-table"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="section-label">รายชื่อลูกค้า กุมภาพันธ์ 69</div>
+      <div class="card">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>วันที่</th><th>ชื่อลูกค้า / บริษัท</th></tr>
+            </thead>
+            <tbody id="feb-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  <div class="container">รายงานการโทรและเข้าพบลูกค้า — คุณมุกดา พุธธา | กุมภาพันธ์–เมษายน 2569</div>
+</div>
+
+<script>
+// ---- Tab switching ----
+function showTab(name) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.querySelectorAll('.tab')[['overview','april','march','feb','data'].indexOf(name)].classList.add('active');
+}
+
+// ---- Bar chart builder ----
+function renderBars(id, data, maxVal, cls) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.innerHTML = data.map(([lbl, val]) => {
+    const pct = Math.round((val / maxVal) * 100);
+    return `<div class="bar-row">
+      <div class="bar-lbl">${lbl}</div>
+      <div clas="bar-track"><div class="bar-fill ${cls}" style="width:${pct}%;">${val}</div></div>
+    </div>`;
+  }).join('');
+}
+
+renderBars('top-prov', [
+  ['สมุทรปราการ',38],['ชลบุรี',8],['กรุงเทพมหานคร',4],
+  ['โคราช',2],['สระแก้ว',1],['พระนครศรีอยุธยา',1]
+], 38, 'fill-amber');
+
+// ---- Charts ----
+Chart.defaults.color = '#8b949e';
+Chart.defaults.borderColor = 'rgba(255,255,255,0.07)';
+
+new Chart(document.getElementById('monthlyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['กุมภาพันธ์ 69','มีนาคม 69','เมษายน 69'],
+    datasets: [
+      { label:'เข้าพบ', data:[55,49,20], backgroundColor:'rgba(88,166,255,0.7)', borderRadius:5 },
+      { label:'โทรหา',  data:[0,0,30],   backgroundColor:'rgba(210,153,34,0.7)',  borderRadius:5 }
+    ]
+  },
+  options: {
+    responsive:true, maintainAspectRatio:false,
+    plugins:{ legend:{display:false} },
+    scales:{
+      x:{ grid:{display:false}, ticks:{color:'#8b949e',font:{size:12}} },
+      y:{ grid:{color:'rgba(255,255,255,0.06)'}, ticks:{color:'#8b949e',font:{size:12},stepSize:10} }
+    }
+  }
+});
+
+new Chart(document.getElementById('pieChart'), {
+  type: 'doughnut',
+  data: {
+    labels:['โทรหา','เข้าพบ'],
+    datasets:[{ data:[30,20], backgroundColor:['rgba(88,166,255,0.8)','rgba(63,185,80,0.8)'], borderWidth:0, hoverOffset:4 }]
+  },
+  options:{ responsive:true, maintainAspectRatio:false, cutout:'62%', plugins:{legend:{display:false}} }
+});
+
+new Chart(document.getElementById('aprilChart'), {
+  type:'bar',
+  data:{
+    labels:['3/4','6/4','7/4','8/4','9/4','18/4','20/4','21/4','22/4','23/4','24/4','28/4','29/4','30/4'],
+    datasets:[
+      { label:'โทรหา', data:[1,1,4,0,3,0,3,0,0,0,0,5,5,8], backgroundColor:'rgba(210,153,34,0.75)', borderRadius:4 },
+      { label:'เข้าพบ',data:[0,0,0,2,1,3,1,3,3,3,4,0,0,0], backgroundColor:'rgba(88,166,255,0.75)',  borderRadius:4 }
+    ]
+  },
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    plugins:{legend:{display:false}},
+    scales:{
+      x:{ grid:{display:false}, ticks:{color:'#8b949e',font:{size:11},maxRotation:45,autoSkip:false} },
+      y:{ grid:{color:'rgba(255,255,255,0.06)'}, ticks:{color:'#8b949e',font:{size:12},stepSize:2} }
+    }
+  }
+});
+
+// ---- Tables ----
+const aprilData = [
+  [1,'3 เม.ย.','-','หจก คนกะเครน เซอร์วิส ปทุมธานี','คุณสา','085-151-5358',''],
+  [2,'3 เม.ย.','-','ใหม่เจริญชัยเครน ปทุมธานี','คุณชัย','095-481-8827',''],
+  [3,'6 เม.ย.','-','สุรักษรินทร์เครน ชลบุรี','คุณเอก','086-610-1305',''],
+  [4,'6 เม.ย.','-','หจก.ส่งเสริมเพิ่มพูนสุข อยุธยา','คุณอลงกต','081-994-6077',''],
+  [5,'6 เม.ย.','-','วิทย์เครน','-','065-237-7137',''],
+  [6,'6 เม.ย.','-','ชนะเลิศเครน ชลบุรี','คุณชนะเลิศ','084-561-9956','นัดหมาย 9/4/2569'],
+  [7,'7 เม.ย.','-','ศิลาทองเครน','-','064-968-9966',''],
+  [8,'7 เม.ย.','-','พิมลเครน','คุณเพ็ญ','089-622-2569',''],
+  [9,'7 เม.ย.','-','นิพนธ์เครน','คุณนิพนธ์','091-872-1779',''],
+  [10,'7 เม.ย.','-','เจริญเครน ขอนแก่น','คุณโบว์','062-184-5444',''],
+  [11,'7 เม.ย.','-','ทินสิริเครน ปทุมธานี','คุณบอล','095-501-7270',''],
+  [12,'-','8 เม.ย.','ป.ศิริยนต์ ระยอง','-','-',''],
+  [13,'-','9 เม.ย.','เอส.ที.เค.เครน ชลบุรี','-','-',''],
+  [14,'-','9 เม.ย.','ชนะเลิศเครน ชลบุรี','-','-','ฝากนามบัตร นัดใหม่หลังสงกรานต์'],
+  [15,'-','9 เม.ย.','ชอร์เครน ชลบุรี','-','-',''],
+  [16,'9 เม.ย.','-','หจก.เก้าเครน เซอร์วิส ชลบุรี','คุณตี้','086-843-2058',''],
+  [17,'-','9 เม.ย.','ภาวัชเครน สุพรรณบุรี','-','-',''],
+  [18,'-','9 เม.ย.','บริษัทปอนด์คอนกรีต สุพรรณบุรี','-','-',''],
+  [19,'-','18 เม.ย.','บริษัท เดอะ นายน์ จำกัด เพชรบุรี','-','-',''],
+  [20,'-','18 เม.ย.','เอฟทียางยนต์ จักรกล ประจวบฯ','-','-',''],
+  [21,'-','18 เม.ย.','เอสพี แทรกเตอร์ ชุมพร','-','-',''],
+  [22,'-','20 เม.ย.','บริษัท ทะเลใจ คอนกรีต นครศรีฯ','-','-',''],
+  [23,'20 เม.ย.','-','สัญญาคอนกรีต นครศรีฯ','คุณปิ่น','081-719-6922','นัดเข้าพบ 21/4 ช่วงเย็น'],
+  [24,'-','20 เม.ย.','บ้านโอมเครน นครศรีฯ','-','-',''],
+  [25,'-','20 เม.ย.','ระพีกุล นครศรีฯ','-','-',''],
+  [26,'-','21 เม.ย.','ประกอบกิจ คอนกรีต นครศรีฯ','-','-',''],
+  [27,'-','21 เม.ย.','ระพีกุลเครน นครศรีฯ','-','-',''],
+  [28,'-','22 เม.ย.','บริษัท 369 แม็คซีน นครศรีฯ','-','-',''],
+  [29,'-','22 เม.ย.','สัญญาคอนกรีต นครศรีฯ','-','-','เข้าพบตามที่นัดหมาย'],
+  [30,'-','23 เม.ย.','เจ เจ อาร์ เครน สุราษฎร์ฯ','-','-',''],
+  [31,'-','23 เม.ย.','ตาปีรถยก เครน สุราษฎร์ฯ','-','-',''],
+  [32,'-','24 เม.ย.','ผาทองคอนกรีต สุราษฎร์ฯ','-','-',''],
+  [33,'-','24 เม.ย.','บริษัท พีพี ท่าฉางคอนกรีต สุราษฎร์ฯ','-','-',''],
+  [34,'28 เม.ย.','-','ทรัพย์เซอร์ไพร นครศรีฯ','คุณวรวุฒิ','083-898-2399',''],
+  [35,'28 เม.ย.','-','เชิดชัยเครน','คุณชัย','090-284-3444',''],
+  [36,'28 เม.ย.','-','โคกอุดมแมนชั่น','คุณปลา','081-306-5273',''],
+  [37,'28 เม.ย.','-','S&S เครน กาญจนบุรี','คุณนุ','081-856-6055',''],
+  [38,'28 เม.ย.','-','แก้วกล้าเครน','-','093-324-1445',''],
+  [39,'29 เม.ย.','-','เอสแอนเอสเครน กาญจนบุรี','คุณนุ','081-856-6055','โทรนัด ขอเข้าพบพรุ่งนี้'],
+  [40,'29 เม.ย.','-','เค.เค.เครน นครปฐม','คุณก็อป','063-559-9929',''],
+  [41,'29 เม.ย.','-','ST เครน เมืองเลย','คุณชัย','098-615-6459',''],
+  [42,'30 เม.ย.','-','คำตากล้าคอนกรีต สกลนคร','คุณตุ้ง','093-325-7273',''],
+  [43,'30 เม.ย.','-','STP เครน นครพนม','คุณตะวัน','084-003-7817',''],
+  [44,'30 เม.ย.','-','เดชาคอนกรีต บึงกาฬ','คุณอนุชา','061-624-3457',''],
+  [45,'30 เม.ย.','-','ณัฐวุฒิเครน วานรนิวาส','คุณวุฒิ','098-317-0648',''],
+  [46,'30 เม.ย.','-','แอ็ดเครน บึงกาฬ','คุณแอ๊ด','086-864-5345',''],
+  [47,'30 เม.ย.','-','บีคอนกรีต หนองคาย','คุณเปา','065-078-0895',''],
+  [48,'30 เม.ย.','-','บิ๊กโตคอนกรีต สุราษฎร์ฯ','คุณต๋อง','081-968-4799',''],
+  [49,'30 เม.ย.','-','พีดีเครน สุราษฎร์ฯ','คุณมนชัย','081-272-0350',''],
+  [50,'30 เม.ย.','-','บีแพคคอนกรีต หนองคาย','คุณเมย์','061-518-7525',''],
+];
+const aprilTb = document.getElementById('april-table');
+aprilData.forEach(r => {
+  const hasNote = r[7] && r[7].trim();
+  aprilTb.innerHTML += `<tr>
+    <td class="td-num">${r[0]}</td>
+    <td style="color:${r[1]!=='-'?'#d29922':'#6e7681'}">${r[1]}</td>
+    <td style="color:${r[2]!=='-'?'#58a6ff':'#6e7681'}">${r[2]}</td>
+    <td class="td-name">${r[3]}</td>
+    <td>${r[4]}</td>
+    <td style="font-size:11px;color:var(--text3);">${r[5]}</td>
+    <td>${hasNote ? `<span class="td-badge badge-amber" style="font-size:11px;">${r[6]}</span>` : ''}</td>
+  </tr>`;
+});
+
+const marchData = [
+  [1,'6 มี.ค.','วิทย์เครน เซอร์วิส สมุทรปราการ'],
+  [2,'6 มี.ค.','ชนะธรเครน นครปฐม'],[3,'6 มี.ค.','ขันทองเครน นครปฐม'],[4,'6 มี.ค.','ศิลาทองเครน นครปฐม'],
+  [5,'9 มี.ค.','ณิชาเครน เซอร์วิส ชลบุรี'],[6,'9 มี.ค.','เอ็ม ซี พี เครน ชลบุรี'],[7,'9 มี.ค.','ส.คุชิตา ชลบุรี'],[8,'9 มี.ค.','สุรักษริน ชลบุรี'],
+  [9,'11 มี.ค.','กิจพรรณ เครน ปราจีนบุรี'],[10,'11 มี.ค.','ฮานะเครน ปราจีนบุรี'],[11,'11 มี.ค.','แอลเอ็มเอส เครน ปราจีนบุรี'],[12,'11 มี.ค.','กบินทร์เครน ปราจีนบุรี'],
+  [13,'13 มี.ค.','แก้วมณีเครน ชลบุรี'],[14,'13 มี.ค.','หจก.จันทร์จรัส ระยอง'],[15,'13 มี.ค.','SM สายสมร เครน ระยอง'],[16,'13 มี.ค.','บริษัท 13 เครน ระยอง'],[17,'13 มี.ค.','น้องอ้อมน้อยเครน ระยอง'],
+  [18,'17 มี.ค.','บริษัท 4G บุญมาทรานสปอร์ต กทม.'],[19,'17 มี.ค.','ธีรวุฒิเครน กทม.'],[20,'17 มี.ค.','บริษัทภาวินีย์โลจิสติกส์ กทม.'],[21,'17 มี.ค.','บริษัทภัทร์พิมนเครน กทม.'],[22,'17 มี.ค.','หจก.ชัชรินทร์เครน กทม.'],
+  [23,'20 มี.ค.','บริษัทถุงถังทองเครน จันทบุรี'],[24,'20 มี.ค.','นวไพศาล จันทบุรี'],[25,'20 มี.ค.','ธนูทองเครน จันทบุรี'],[26,'20 มี.ค.','พรทวีเครน จันทบุรี'],[27,'20 มี.ค.','คุณธรรมเครน จันทบุรี'],[28,'20 มี.ค.','บรรเจิดแกลงเครน ระยอง'],[29,'20 มี.ค.','ป.วิจิตรก่อสร้าง ระยอง'],
+  [30,'24 มี.ค.','ฟ้าประทานเครน นนทบุรี'],[31,'24 มี.ค.','ส.ไหวเครน นนทบุรี'],[32,'24 มี.ค.','ส.วีระพลเครน นนทบุรี'],[33,'24 มี.ค.','อ๊อดเครน เซอร์วิส นนทบุรี'],[34,'24 มี.ค.','บริษัท ดวงกมลเครน จำกัด'],[35,'24 มี.ค.','อมรชัยเครน นนทบุรี'],[36,'24 มี.ค.','ปุ้ยรุ่งเรืองเครน นนทบุรี'],[37,'24 มี.ค.','โชคนทีเครน นนทบุรี'],[38,'24 มี.ค.','ท๊อปเครน นนทบุรี'],
+  [39,'25 มี.ค.','บริษัทเอเบิลทรานสปอร์ต กทม.'],[40,'25 มี.ค.','หจก.เอส.ที.ทรานสปอร์ต กทม.'],
+  [41,'26 มี.ค.','บริษัทกรีนไลท์อินเตอร์ สมุทรปราการ'],[42,'26 มี.ค.','บริษัทอัลเท็มเทค สมุทรปราการ'],[43,'26 มี.ค.','ทีเอ็นเครน สมุทรปราการ'],[44,'26 มี.ค.','บริษัทเบนไลน์ทรานสปอร์ต สมุทรปราการ'],[45,'26 มี.ค.','ธนดลเครน สมุทรปราการ'],
+  [46,'30 มี.ค.','หินกองวัสดุก่อสร้าง สระบุรี'],[47,'30 มี.ค.','ไทเทเนียมสตีล สระบุรี'],[48,'30 มี.ค.','เปี๊ยกเครน สระบุรี'],[49,'30 มี.ค.','เอ้เครน สระบุรี'],
+];
+const marchTb = document.getElementById('march-table');
+marchData.forEach(r => {
+  marchTb.innerHTML += `<tr><td class="td-num">${r[0]}</td><td style="color:#39d5ba;font-size:12px;">${r[1]}</td><td class="td-name">${r[2]}</td></tr>`;
+});
+
+const febData = [
+  [1,'1 ก.พ.','โอ๋รถยกสระแก้ว'],
+  [2,'5 ก.พ.','บจก.ป.ศิริยนต์เครน ชลบุรี'],[3,'5 ก.พ.','ประยูรเครน ชลบุรี'],[4,'5 ก.พ.','หจก.กิจพรรณอีดวิปเมนท์'],[5,'5 ก.พ.','บริษัทแอลเอ็มเอสเครน ชลบุรี'],[6,'5 ก.พ.','สุขสมบูรณ์เครน ชลบุรี'],
+  [7,'10 ก.พ.','เอส พี เค เครน ชลบุรี'],[8,'10 ก.พ.','แก้วมณีเครน ชลบุรี'],[9,'10 ก.พ.','ชนะเลิศเครน ชลบุรี'],[10,'10 ก.พ.','วุฒิศักดิ์บุญมีเครน ชลบุรี'],
+  [11,'11 ก.พ.','กฤษณะเครน กรุงเทพฯ'],[12,'11 ก.พ.','ทิเบตเครน กรุงเทพฯ'],[13,'11 ก.พ.','เสรีเครน กรุงเทพฯ'],[14,'11 ก.พ.','มันนี่เครน กรุงเทพฯ'],[15,'11 ก.พ.','ศรีสะเกษเครน สมุทรปราการ'],
+  [16,'14 ก.พ.','โอ๋โชคนำชัยเครน โคราช'],[17,'14 ก.พ.','สหรัฐเครนเซอร์วิส โคราช'],
+  [18,'14 ก.พ.','ประยูรเครน สมุทรปราการ'],[19,'14 ก.พ.','สุขสมบูรณ์เครน สมุทรปราการ'],[20,'14 ก.พ.','ป.ศิริยนต์ สมุทรปราการ'],[21,'14 ก.พ.','ประภาเครน สมุทรปราการ'],[22,'14 ก.พ.','ระพีกุล สมุทรปราการ'],[23,'14 ก.พ.','รังสรรค์เครน สมุทรปราการ'],[24,'14 ก.พ.','โฮปมี เครน สมุทรปราการ'],[25,'14 ก.พ.','เอสวี เครน สมุทรปราการ'],[26,'14 ก.พ.','เอวาอะไหล่ สมุทรปราการ'],[27,'14 ก.พ.','ว.ประทีป สมุทรปราการ'],[28,'14 ก.พ.','เครน สเตชั่น สมุทรปราการ'],[29,'14 ก.พ.','อุตรดิตถ์ เครน สมุทรปราการ'],[30,'14 ก.พ.','ลักษณ์เครน สมุทรปราการ'],[31,'14 ก.พ.','ออนิว เครน สมุทรปราการ'],[32,'14 ก.พ.','ณัฐพล เครน สมุทรปราการ'],[33,'14 ก.พ.','ชัยนาทเครน สมุทรปราการ'],[34,'14 ก.พ.','ช่างดา สมุทรปราการ'],[35,'14 ก.พ.','กบเครน สมุทรปราการ'],[36,'14 ก.พ.','แดนเครน สมุทรปราการ'],[37,'14 ก.พ.','ฐานเกล้าเครน สมุทรปราการ'],[38,'14 ก.พ.','พี่ตู่ อาร์ดเวิร์ค สมุทรปราการ'],[39,'14 ก.พ.','วิทย์เครน สมุทรปราการ'],[40,'14 ก.พ.','วุฒิรถเฮี้ยบ สมุทรปราการ'],[41,'14 ก.พ.','เวิร์ค เครน สมุทรปราการ'],[42,'14 ก.พ.','ไดมอนด์มาร์ค เครน สมุทรปราการ'],[43,'14 ก.พ.','ดวงเจพี เนลสัน สมุทรปราการ'],[44,'14 ก.พ.','เอ ที ที สมุทรปราการ'],[45,'14 ก.พ.','ฟาอิ๊ฟโลจิสติกส์ สมุทรปราการ'],
+  [46,'17 ก.พ.','เอวาอะไหล่ สมุทรปราการ'],[47,'18 ก.พ.','อุ่นใจทรานสปอร์ต สมุทรปราการ'],[48,'18 ก.พ.','รพีกุล สมุทรปราการ'],
+  [49,'20 ก.พ.','ว.ประทีป สมุทรปราการ'],[50,'20 ก.พ.','ฉัตรมงคลเครน สมุทรปราการ'],[51,'20 ก.พ.','วัชระเครน สมุทรปราการ'],
+  [52,'21 ก.พ.','ออนิวเครน สมุทรปราการ'],
+  [53,'24 ก.พ.','บริษัทตรีทัชเอ็นจิเนียริ่ง สมุทรปราการ'],
+  [54,'25 ก.พ.','ระพีกูล สมุทรปราการ'],
+  [55,'27 ก.พ.','สส เบียร์ พระนครศรีอยุธยา'],
+];
+const febTb = document.getElementById('feb-table');
+febData.forEach(r => {
+  febTb.innerHTML += `<tr><td class="td-num">${r[0]}</td><td style="color:#d29922;font-size:12px;">${r[1]}</td><td class="td-name">${r[2]}</td></tr>`;
+});
+</script>
+</body>
+</html>
